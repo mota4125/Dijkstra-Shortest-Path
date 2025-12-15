@@ -1,4 +1,5 @@
 import random
+from functools import cmp_to_key
 
 """
 Class of a data stream comprised of a sequence of stream operations:
@@ -59,7 +60,9 @@ class Stream:
 
             # create new data for next __Stream_op instance from current instance
             # data: self.__data
-            new_data = self.__data      # <-- compute new data here
+            # mapping means a new list needs to be created with same number of
+            # elements, each obtained by applying map_func
+            new_data = [map_func(d) for d in self.__data]
 
             # create new __Stream_op instance with new stream data
             new_stream_op_instance = self.__new(new_data)
@@ -69,7 +72,9 @@ class Stream:
         def reduce(self, reduce_func=lambda compound, d : compound + d, start=0) -> any:
             # terminal function that returns single value compounded by reduce_func
             #
-            compound = 0                # <-- compute compound result here
+            compound = start
+            for d in self.__data:
+                compound = reduce_func(compound, d)
 
             return compound
 
@@ -80,7 +85,8 @@ class Stream:
             #
             # create new data for next __Stream_op instance from current instance
             # data: self.__data
-            new_data = self.__data      # <-- compute new data here
+            # use cmp_to_key to convert comparator to key function for sorted()
+            new_data = sorted(self.__data, key=cmp_to_key(comperator_func))
 
             # create new __Stream_op instance with new stream data
             new_stream_op_instance = self.__new(new_data)
@@ -136,7 +142,7 @@ except ImportError:
 
 if __name__ == '__main__':
 
-    run_choice = 3
+    run_choice = 42
     #
     run_choices = {
         1:  "Challenge 1, Data streams in Python, run the first example",
@@ -174,7 +180,7 @@ if __name__ == '__main__':
             .print() \
             .map(lambda n : len(n)) \
             .print()
-
+        
     if run_choice == 3:
         # Challenge 3, complete reduce() function
         # to compound all name lengths to a single result

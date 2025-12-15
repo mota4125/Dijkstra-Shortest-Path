@@ -17,8 +17,11 @@ class Recursion:
             3. Invoke `sum(r)` recursively on the remaining list.
             4. Combine the result for the sub-problem with the first number `n1`: `return n1 + sum(r)`.
         """
-        # your code
-        return 0
+        if not _numbers:
+            return 0
+        n1 = _numbers[0]
+        r = _numbers[1:]
+        return n1 + self.sum(r)
 
 
     def fib(self, _n, memo=None) -> int:
@@ -27,8 +30,16 @@ class Recursion:
         - input: n=8
         - output: 21
         """
-        # your code
-        return 0
+        if memo is None:
+            memo = {}
+        if _n in memo:
+            return memo[_n]
+        if _n == 0:
+            return 0
+        if _n == 1:
+            return 1
+        memo[_n] = self.fib(_n - 1, memo) + self.fib(_n - 2, memo)
+        return memo[_n]
 
 
     def fib_gen(self, _n):
@@ -40,8 +51,9 @@ class Recursion:
             ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
              [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987])
         """
-        # your code
-        yield ([], [])
+        n_list = list(range(_n + 1))
+        fib_list = [self.fib(n) for n in n_list]
+        yield (n_list, fib_list)
 
 
     def perm(self, _numbers) -> list:
@@ -50,8 +62,14 @@ class Recursion:
         - input: [1, 2, 3]
         - output: [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
         """
-        # your code
-        return []
+        if len(_numbers) == 0:
+            return [[]]
+        result = []
+        for i in range(len(_numbers)):
+            rest = _numbers[:i] + _numbers[i+1:]
+            for p in self.perm(rest):
+                result.append([_numbers[i]] + p)
+        return result
 
 
     def pset(self, _numbers) -> list:
@@ -60,24 +78,36 @@ class Recursion:
         - input: [1, 2, 3]
         - output: powerset, [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]
         """
-        # your code
-        return []
+        if not _numbers:
+            return [[]]
+        rest_pset = self.pset(_numbers[1:])
+        return rest_pset + [[_numbers[0]] + s for s in rest_pset]
 
 
     def find(self, _numbers, match_func) -> list:
         """
         Return list of elements n for which match_func(n) evaluates True.
         """
-        # your code
-        return []
+        if not _numbers:
+            return []
+        head, tail = _numbers[0], _numbers[1:]
+        rest = self.find(tail, match_func)
+        if match_func(head):
+            return [head] + rest
+        else:
+            return rest
 
 
     def find_adjacent(self, pair, _numbers, _i=0) -> list:
         """
         Return list of indexes of adjacent numbers in _numbers.
         """
-        # your code
-        return []
+        if len(_numbers) < 2:
+            return []
+        result = []
+        if _numbers[0] == pair[0] and _numbers[1] == pair[1]:
+            result.append(_i)
+        return result + self.find_adjacent(pair, _numbers[1:], _i+1)
 
 
     def find_pairs(self, n, _numbers) -> list:
@@ -85,8 +115,20 @@ class Recursion:
         Return list of pairs from _numbers that add to n,
         any pair, any order, no duplicates.
         """
-        # your code
-        return []
+        def helper(nums, target, pairs, seen):
+            if not nums:
+                return
+            first = nums[0]
+            for i in range(1, len(nums)):
+                second = nums[i]
+                if first + second == target and (first, second) not in seen and (second, first) not in seen:
+                    pairs.append([first, second])
+                    seen.add((first, second))
+            helper(nums[1:], target, pairs, seen)
+        pairs = []
+        seen = set()
+        helper(_numbers, n, pairs, seen)
+        return pairs
 
 
     def find_all_sums(self, n, _numbers) -> list:
@@ -94,8 +136,17 @@ class Recursion:
         Return all combinations of numbers in _numbers that add to n,
         (any pair, any order, no duplicates).
         """
-        # your code
-        return []
+        def helper(nums, target, path, res):
+            if target == 0:
+                res.append(path)
+                return
+            if not nums or target < 0:
+                return
+            for i in range(len(nums)):
+                helper(nums[i+1:], target - nums[i], path + [nums[i]], res)
+        res = []
+        helper(_numbers, n, [], res)
+        return res
 
 
     def __init__(self, _numbers=numbers):
@@ -107,16 +158,16 @@ class Recursion:
     run_choices = [
         1,      # Challenge 1, Simple recursion: sum numbers
         2,      # Challenge 2, Fibonacci numbers
-        # 21,     # Challenge 2.1, fig_gen()
-        # 22,     # Challenge 2.2, memoization, fib(60), fib(90)
-        # 3,      # Challenge 3, Permutation
-        # 4,      # Challenge 4, Powerset
-        # 5,      # Challenge 5, Finding matches, find()
-        # 51,     # Challenge 5.1, find_adjacent() pairs
-        # 52,     # Challenge 5.2, find_pairs() that add to n
-        # 6,      # Challenge 6, Find all combinations that add to n
-        # 61,     # Challenge 6.1, Find all in medium set
-        # 7       # Challenge 7, Hard problem finding numbers (extra points)
+        21,     # Challenge 2.1, fig_gen()
+        22,     # Challenge 2.2, memoization, fib(60), fib(90)
+        3,      # Challenge 3, Permutation
+        4,      # Challenge 4, Powerset
+        5,      # Challenge 5, Finding matches, find()
+        51,     # Challenge 5.1, find_adjacent() pairs
+        52,     # Challenge 5.2, find_pairs() that add to n
+        6,      # Challenge 6, Find all combinations that add to n
+        61,     # Challenge 6.1, Find all in medium set
+        7       # Challenge 7, Hard problem finding numbers (extra points)
     ]
 
 
